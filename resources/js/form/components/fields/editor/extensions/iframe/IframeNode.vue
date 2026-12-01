@@ -5,8 +5,6 @@
     import debounce from 'lodash/debounce';
     import { Button } from '@/components/ui/button';
     import NodeRenderer from "../../NodeRenderer.vue";
-    import { getHTMLFromFragment } from "@tiptap/core";
-    import { Fragment, Node } from "@tiptap/pm/model";
     import { ref } from "vue";
     import {
         DropdownMenu,
@@ -25,25 +23,25 @@
     import { Textarea } from "@/components/ui/textarea";
     import { MoreHorizontal } from "lucide-vue-next";
     import { useParentEditor } from "@/form/components/fields/editor/useParentEditor";
+    import IframeRenderer from "./IframeRenderer.vue";
+    import { parseIframe, sanitizeIframeAttributes, serializeIframe } from "./sanitizeIframe";
 
     const props = defineProps<ExtensionNodeProps<typeof Iframe, IframeAttributes>>();
 
     const parentEditor = useParentEditor();
     const modalOpen = ref(props.node.attrs.isNew);
     const html = ref<string>();
-    const previewHtml = ref<string>();
+    const previewAttributes = ref<{ [key: string]: string } | null>(null);
     const invalid = ref(false);
 
-    function getIframe(html: string) {
-        const dom = document.createElement('div');
-        dom.innerHTML = html;
-        return dom.querySelector('iframe');
+    function withoutStyle({ style, ...attributes }: { [key: string]: string }) {
+        return attributes;
     }
 
     function onEdit() {
-        const rendered = getHTMLFromFragment(Fragment.from(props.node as Node), props.editor.schema);
-        html.value = getIframe(rendered).outerHTML;
-        previewHtml.value = html.value;
+        const attributes = sanitizeIframeAttributes(props.node.attrs.attributes);
+        html.value = serializeIframe(attributes);
+        previewAttributes.value = withoutStyle(attributes);
         modalOpen.value = true;
         invalid.value = false;
     }
@@ -57,12 +55,10 @@
     }
 
     function onModalOk(e) {
-        const iframe = getIframe(html.value);
-        if(iframe) {
+        const attributes = parseIframe(html.value);
+        if(attributes) {
             props.updateAttributes({
-                attributes: Object.fromEntries(
-                    [...iframe.attributes].map(attr => [attr.name, attr.value])
-                ),
+                attributes,
                 isNew: false,
             });
             modalOpen.value = false;
@@ -80,14 +76,9 @@
     }
 
     function onModalInputChange() {
-        const iframe = getIframe(html.value);
-        invalid.value = !!html.value && !iframe;
-        if(iframe) {
-            iframe.removeAttribute('style');
-            previewHtml.value = iframe.outerHTML;
-        } else {
-            previewHtml.value = '';
-        }
+        const attributes = parseIframe(html.value);
+        invalid.value = !!html.value && !attributes;
+        previewAttributes.value = attributes ? withoutStyle(attributes) : null;
     }
     const debouncedOnModalInputChange = debounce(onModalInputChange, 200);
 </script>
@@ -100,7 +91,7 @@
     >
         <div class="flex-1 min-w-0">
             <template v-if="!node.attrs.isNew">
-                <iframe class="w-full max-h-[200px] [[height$='%']]:h-[200px]" v-bind="node.attrs.attributes"></iframe>
+                <IframeRenderer class="w-full max-h-[200px] [[height$='%']]:h-[200px]" :attributes="node.attrs.attributes" />
             </template>
         </div>
 
@@ -158,8 +149,9 @@
                         </div>
                     </template>
 
-                    <template v-if="previewHtml && !invalid">
-                        <div class="mt-4 [&_iframe]:w-full [&_iframe]:max-h-[260px] [&_iframe[height$='%']]:h-[260px]" v-html="previewHtml">
+                    <template v-if="previewAttributes && !invalid">
+                        <div class="mt-4">
+                            <IframeRenderer class="w-full max-h-[260px] [[height$='%']]:h-[260px]" :attributes="previewAttributes" />
                         </div>
                     </template>
                 </div>

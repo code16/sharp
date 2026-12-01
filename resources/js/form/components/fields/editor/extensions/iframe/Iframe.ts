@@ -3,6 +3,7 @@ import { PasteRule } from "@tiptap/core";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import IframeNode from "./IframeNode.vue";
 import { ExtensionAttributesSpec } from "@/form/components/fields/editor/types";
+import { sanitizeIframeAttributes } from "./sanitizeIframe";
 
 export type IframeAttributes = {
     attributes: {
@@ -28,13 +29,11 @@ export const Iframe = Node.create({
         return {
             attributes: {
                 default: {},
-                parseHTML: element => Object.fromEntries(
-                    [...element.attributes]
-                        .filter(attr => !['onload', 'onerror'].includes(attr.name))
-                        .map(attr => [attr.name, attr.value])
-                ),
+                parseHTML: element => sanitizeIframeAttributes(Object.fromEntries(
+                    [...element.attributes].map(attr => [attr.name, attr.value])
+                )),
                 renderHTML: (attributes: IframeAttributes) => {
-                    return attributes.attributes;
+                    return sanitizeIframeAttributes(attributes.attributes);
                 },
             },
             isNew: {

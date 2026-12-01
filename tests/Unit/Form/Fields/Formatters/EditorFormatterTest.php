@@ -471,6 +471,7 @@ it('sanitizes HTML content from front by default', function () {
         <img src="javascript:alert('XSS')" onload="alert('XSS')">
         <iframe src="javascript:alert('XSS')" onerror="alert('XSS')"></iframe>
         <iframe srcdoc="<script>alert('XSS')</script>"></iframe>
+        <iframe sandbox="" onload="alert('XSS')" onmouseover="alert('XSS')" src="https://example.com"></iframe>
         HTML;
 
     $expected = <<<'HTML'
@@ -478,6 +479,7 @@ it('sanitizes HTML content from front by default', function () {
         <img>
         <iframe></iframe>
         <iframe></iframe>
+        <iframe sandbox="" src="https://example.com"></iframe>
         HTML;
 
     expect(
