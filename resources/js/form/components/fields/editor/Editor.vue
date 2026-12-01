@@ -265,7 +265,7 @@
                             <template v-if="isFullscreen">
                                 <div class="flex-1 h-9 flex items-center min-w-20">
                                     <div class="flex-1 min-w-0">
-                                        <Label as="div" class="ml-2 block  truncate">{{ field.label }}</Label>
+                                        <Label as="div" class="ml-2 block truncate py-1 -my-1">{{ field.label }}</Label>
                                     </div>
                                 </div>
                             </template>
