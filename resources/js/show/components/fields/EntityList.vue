@@ -162,7 +162,7 @@
        >
            <template #card-header>
                <div class="flex items-center gap-x-4">
-                   <CardTitle :id="ariaLabelledby" class="line-clamp-2">
+                   <CardTitle :id="ariaLabelledby" class="line-clamp-2 py-1 -my-1">
                        {{ field.label }}
                    </CardTitle>
                    <template v-if="collapsable">
