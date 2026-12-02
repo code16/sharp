@@ -6,10 +6,10 @@
     },
     "type": "module",
     "devDependencies": {
-        "@tailwindcss/typography": "^0.5.15",
-        "laravel-vite-plugin": "^1.0.6",
-        "postcss": "^8.4.27",
-        "tailwindcss": "^3.3.3",
-        "vite": "^5.4.11"
+        "@tailwindcss/typography": "^0.5.20",
+        "@tailwindcss/vite": "^4.3.5",
+        "laravel-vite-plugin": "^3.2.1",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.1"
     }
 }
