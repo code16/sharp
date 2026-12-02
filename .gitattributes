@@ -28,6 +28,8 @@
 /README.md export-ignore
 /ABOUT.md export-ignore
 /SECURITY.md export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
 /resources/js export-ignore
 /resources/sass export-ignore
 /packages export-ignore
