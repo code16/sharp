@@ -1,0 +1,2 @@
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer theme{:root,:host{--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25)}}@layer utilities{.flex{display:flex}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}}
