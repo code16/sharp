@@ -7,7 +7,6 @@ use Code16\Sharp\Form\Fields\SharpFormField;
 use Code16\Sharp\Form\Fields\SharpFormUploadField;
 use Code16\Sharp\Utils\Fields\Formatters\FormatsEditorEmbeds;
 use Code16\Sharp\Utils\Fields\Formatters\FormatsHtmlContent;
-use Code16\Sharp\Utils\Sanitization\FormatsSanitizedValue;
 use DOMElement;
 use Illuminate\Support\Str;
 
@@ -15,7 +14,6 @@ class EditorEmbedsFormatter extends SharpFieldFormatter implements FormatsAfterU
 {
     use FormatsEditorEmbeds;
     use FormatsHtmlContent;
-    use FormatsSanitizedValue;
 
     /**
      * @param  SharpFormEditorField  $field
@@ -67,10 +65,8 @@ class EditorEmbedsFormatter extends SharpFieldFormatter implements FormatsAfterU
                             }
                             if ($fieldValue !== null) {
                                 if ($fieldKey === 'slot') {
-                                    $this->setInnerHtml($element, $this->sanitizeHtmlIfNeeded(
-                                        $embedField instanceof SharpFormEditorField ? $embedField : $field,
-                                        $fieldValue
-                                    ));
+                                    // Already sanitized by EditorFormatter, before checking its files
+                                    $this->setInnerHtml($element, $fieldValue);
                                 } else {
                                     $this->setAttribute($element, $fieldKey, $fieldValue);
                                 }

@@ -49,10 +49,27 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
             $value = ['text' => $value];
         }
 
-        // Existing files referenced in the content (embeds, slots...) must have been signed by the server
-        $value = app(UploadPathGuard::class)->ensureFieldValueIsTrusted($field, $attribute, $value);
+        // The content is normalized and sanitized first, so that existing files referenced in it
+        // (embeds, slots...) are checked in the content as it will be stored: they must have been
+        // signed by the server.
+        $value = app(UploadPathGuard::class)->ensureFieldValueIsTrusted(
+            $field,
+            $attribute,
+            $this->normalizeAndSanitizeContent($field, $value)
+        );
 
-        $text = $this->maybeLocalized(
+        $text = $this->editorUploadsFormatter()->fromFront($field, $attribute, $value);
+        $text = $this->editorEmbedsFormatter()->fromFront($field, $attribute, [...$value, 'text' => $text]);
+
+        return $text;
+    }
+
+    /**
+     * @param  SharpFormEditorField  $field
+     */
+    protected function normalizeAndSanitizeContent(SharpFormField $field, array $value): array
+    {
+        $value['text'] = $this->maybeLocalized(
             $field,
             $value['text'] ?? null,
             fn (string $content) => $this->sanitizeHtmlIfNeeded(
@@ -60,10 +77,35 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
                 preg_replace('/\R/u', "\n", $content)
             )
         );
-        $text = $this->editorUploadsFormatter()->fromFront($field, $attribute, [...$value, 'text' => $text]);
-        $text = $this->editorEmbedsFormatter()->fromFront($field, $attribute, [...$value, 'text' => $text]);
 
-        return $text;
+        if (! isset($value['embeds'])) {
+            return $value;
+        }
+
+        $value['embeds'] = (array) $value['embeds'];
+
+        foreach ($value['embeds'] as $embedKey => $embedsData) {
+            $slotField = $field->embeds()->get($embedKey)?->getBuiltFields()->get('slot');
+
+            if (! $slotField || (! is_array($embedsData) && ! is_object($embedsData))) {
+                continue;
+            }
+
+            $value['embeds'][$embedKey] = collect((array) $embedsData)
+                ->map(function ($embedData) use ($field, $slotField) {
+                    if (is_array($embedData) && is_string($embedData['slot'] ?? null)) {
+                        $embedData['slot'] = $this->sanitizeHtmlIfNeeded(
+                            $slotField instanceof SharpFormEditorField ? $slotField : $field,
+                            $embedData['slot']
+                        );
+                    }
+
+                    return $embedData;
+                })
+                ->all();
+        }
+
+        return $value;
     }
 
     /**
