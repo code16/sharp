@@ -72,6 +72,7 @@ it('rejects an unsigned upload attribute on an embed tag, revealed by the saniti
     ]);
 })
     ->with('sanitizer_wrappers')
+    ->skip(PHP_VERSION_ID < 80400, 'Before PHP 8.4, the sanitizer parses HTML like the guard does')
     ->throws(ValidationException::class);
 
 it('rejects an unsigned file in an embed editor slot, revealed by the sanitizer', function (string $before, string $after) {
@@ -87,6 +88,7 @@ it('rejects an unsigned file in an embed editor slot, revealed by the sanitizer'
     ]);
 })
     ->with('sanitizer_wrappers')
+    ->skip(PHP_VERSION_ID < 80400, 'Before PHP 8.4, the sanitizer parses HTML like the guard does')
     ->throws(ValidationException::class);
 
 it('accepts a signed upload attribute on an embed tag containing newline characters', function () {
