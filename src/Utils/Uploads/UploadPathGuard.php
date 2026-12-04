@@ -59,7 +59,7 @@ class UploadPathGuard
             return $file;
         }
 
-        $path = $file['file_name'] ?? $file['path'] ?? null;
+        $path = UploadPathSignature::pathOf($file);
 
         if (! UploadPathSignature::enabled() || ! is_string($path)) {
             return $file;
@@ -87,7 +87,7 @@ class UploadPathGuard
         }
 
         $disk = $file['disk'] ?? null;
-        $path = $file['file_name'] ?? $file['path'] ?? null;
+        $path = UploadPathSignature::pathOf($file);
 
         if ($disk === null && $path === null) {
             return $file;

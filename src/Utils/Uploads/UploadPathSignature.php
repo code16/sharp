@@ -30,6 +30,20 @@ class UploadPathSignature
         return false;
     }
 
+    /**
+     * The path of an existing file: upload field values carry it in "path", stored
+     * editor / embed data in "file_name". The checked path must always be the one used
+     * afterward, so a file carrying both keys with different values has no valid path.
+     */
+    public static function pathOf(array $file): mixed
+    {
+        if (isset($file['file_name'], $file['path']) && $file['file_name'] !== $file['path']) {
+            return false;
+        }
+
+        return $file['file_name'] ?? $file['path'] ?? null;
+    }
+
     private static function hash(?string $disk, string $path, string $key): string
     {
         return hash_hmac('sha256', "sharp-upload-path\0".$disk."\0".$path, $key);

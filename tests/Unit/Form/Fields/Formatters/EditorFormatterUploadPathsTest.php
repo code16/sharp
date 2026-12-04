@@ -1,5 +1,6 @@
 <?php
 
+use Code16\Sharp\Form\Fields\Editor\Uploads\SharpFormEditorUpload;
 use Code16\Sharp\Form\Fields\Formatters\EditorFormatter;
 use Code16\Sharp\Form\Fields\SharpFormEditorField;
 use Code16\Sharp\Tests\Unit\Form\Fields\Formatters\Fixtures\EditorFormatterTestEmbed;
@@ -70,6 +71,41 @@ it('rejects an unsigned upload attribute of an embed nested in an embed editor s
             (new EditorFormatterTestEmbedWithEditorSlot())->key() => [
                 '0' => ['slot' => sprintf('<x-embed visual="%s"></x-embed>', unsignedFileJson())],
             ],
+        ],
+    ]);
+})->throws(ValidationException::class);
+
+it('rejects an editor upload whose signed file_name and path differ', function () {
+    $field = SharpFormEditorField::make('md')
+        ->allowUploads(SharpFormEditorUpload::make()->setStorageBasePath('data/Posts/{id}'));
+
+    (new EditorFormatter())->setInstanceId(1)->fromFront($field, 'md', [
+        'text' => '<x-sharp-file data-key="0"></x-sharp-file>',
+        'uploads' => [
+            [
+                'file' => [
+                    'file_name' => 'data/Posts/1/doc.pdf',
+                    'path' => 'private/secret.pdf',
+                    'path_signature' => uploadPathSignature('local', 'data/Posts/1/doc.pdf'),
+                    'disk' => 'local',
+                ],
+            ],
+        ],
+    ]);
+})->throws(ValidationException::class);
+
+it('rejects an embed upload whose signed file_name and path differ in the editor text', function () {
+    $field = SharpFormEditorField::make('md')->allowEmbeds([EditorFormatterTestEmbed::class]);
+
+    (new EditorFormatter())->setInstanceId(1)->fromFront($field, 'md', [
+        'text' => sprintf('<x-embed data-key="0" visual="%s"></x-embed>', e(json_encode([
+            'file_name' => 'data/Posts/1/doc.pdf',
+            'path' => 'private/secret.pdf',
+            'disk' => 'local',
+            'path_signature' => uploadPathSignature('local', 'data/Posts/1/doc.pdf'),
+        ]))),
+        'embeds' => [
+            (new EditorFormatterTestEmbed())->key() => ['0' => ['check' => false]],
         ],
     ]);
 })->throws(ValidationException::class);

@@ -57,6 +57,22 @@ it('rejects a file path with a forged signature sent to the embed form init endp
         ->assertJsonValidationErrorFor('visual');
 });
 
+it('rejects a file whose signed file_name and path differ sent to the embed form endpoints', function () {
+    $visual = [
+        'disk' => 'local',
+        'file_name' => 'private/other.pdf',
+        'path' => 'private/secret.pdf',
+        'path_signature' => uploadPathSignature('local', 'private/other.pdf'),
+    ];
+
+    postEmbedFormInit(['visual' => $visual])
+        ->assertJsonValidationErrorFor('visual')
+        ->assertJsonMissingPath('data.visual.download_url');
+
+    postEmbedFormUpdate(['visual' => $visual])
+        ->assertJsonValidationErrorFor('visual');
+});
+
 it('accepts a signed file path sent to the embed form init endpoint', function () {
     postEmbedFormInit([
         'visual' => signedUpload(['disk' => 'local', 'path' => 'private/secret.pdf']),
