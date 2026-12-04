@@ -61,6 +61,38 @@ it('format existing file from front', function () {
     );
 });
 
+it('rejects an existing file whose signed file_name and path differ', function (bool $transformed) {
+    $field = SharpFormUploadField::make('upload')
+        ->setStorageDisk('local')
+        ->setImageTransformable();
+
+    app(UploadFormatter::class)->fromFront($field, 'attribute', [
+        'file_name' => 'data/Post/1/test.png',
+        'path' => 'private/secret.pdf',
+        'path_signature' => uploadPathSignature('local', 'data/Post/1/test.png'),
+        'disk' => 'local',
+        'transformed' => $transformed,
+        'filters' => ['rotate' => ['angle' => 90]],
+    ]);
+})
+    ->with([
+        'unchanged file' => [false],
+        'transformed file' => [true],
+    ])
+    ->throws(ValidationException::class);
+
+it('accepts an existing file whose file_name and path are the same signed path', function () {
+    expect(app(UploadFormatter::class)->fromFront(SharpFormUploadField::make('upload'), 'attribute', [
+        'file_name' => 'data/Post/1/test.png',
+        'path' => 'data/Post/1/test.png',
+        'path_signature' => uploadPathSignature('local', 'data/Post/1/test.png'),
+        'disk' => 'local',
+    ]))->toEqual([
+        'file_name' => 'data/Post/1/test.png',
+        'disk' => 'local',
+    ]);
+});
+
 it('allows to use a closure as storageBasePath', function () {
     UploadedFile::fake()
         ->image('image.jpg')

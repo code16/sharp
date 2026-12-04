@@ -145,7 +145,7 @@ class UploadFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
         }
 
         $disk = $value['disk'] ?? null;
-        $path = $value['file_name'] ?? $value['path'] ?? null;
+        $path = UploadPathSignature::pathOf($value);
 
         if ($disk === null && $path === null) {
             return;
@@ -170,7 +170,8 @@ class UploadFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
         }
 
         return collect([
-            'file_name' => $formatted['file_name'] ?? $value['path'] ?? null,
+            // Same path as the one checked by ensureExistingFileIsUnchanged()
+            'file_name' => $formatted['file_name'] ?? (UploadPathSignature::pathOf($value) ?: null),
             'size' => $formatted['size'] ?? $value['size'] ?? null,
             'mime_type' => $formatted['mime_type'] ?? $value['mime_type'] ?? null,
             'disk' => $formatted['disk'] ?? $value['disk'] ?? null,
