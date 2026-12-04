@@ -6,6 +6,7 @@ use App\Enums\PostState;
 use App\Models\Category;
 use App\Sharp\Entities\PostEntity;
 use App\Sharp\Utils\Filters\CategoryFilter;
+use App\Sharp\Utils\WithDemoLocalizations;
 use Code16\Sharp\Show\Fields\SharpShowEntityListField;
 use Code16\Sharp\Show\Fields\SharpShowTextField;
 use Code16\Sharp\Show\Layout\ShowLayout;
@@ -16,6 +17,8 @@ use Code16\Sharp\Utils\Fields\FieldsContainer;
 
 class CategoryShow extends SharpShow
 {
+    use WithDemoLocalizations;
+
     protected function buildShowFields(FieldsContainer $showFields): void
     {
         $showFields
@@ -68,10 +71,5 @@ class CategoryShow extends SharpShow
     public function delete($id): void
     {
         Category::findOrFail($id)->delete();
-    }
-
-    public function getDataLocalizations(): array
-    {
-        return ['fr', 'en'];
     }
 }

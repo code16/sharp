@@ -4,6 +4,7 @@ namespace App\Sharp\TestForm;
 
 use App\Models\User;
 use App\Sharp\TestForm\Embeds\TestEmbed;
+use App\Sharp\Utils\WithDemoLocalizations;
 use Code16\Sharp\Form\Eloquent\Uploads\Transformers\SharpUploadModelFormAttributeTransformer;
 use Code16\Sharp\Form\Fields\Editor\Uploads\SharpFormEditorUpload;
 use Code16\Sharp\Form\Fields\SharpFormAutocompleteListField;
@@ -30,6 +31,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class TestForm extends SharpSingleForm
 {
+    use WithDemoLocalizations;
+
     public function buildFormFields(FieldsContainer $formFields): void
     {
         $formFields
@@ -457,11 +460,6 @@ class TestForm extends SharpSingleForm
     protected function updateSingle(array $data)
     {
         session()->put('sharp_test_form', $data);
-    }
-
-    public function getDataLocalizations(): array
-    {
-        return ['fr', 'en'];
     }
 
     protected function options(): array

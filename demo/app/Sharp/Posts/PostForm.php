@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Sharp\Utils\Embeds\AuthorEmbed;
 use App\Sharp\Utils\Embeds\RelatedPostEmbed;
 use App\Sharp\Utils\Embeds\TableOfContentsEmbed;
+use App\Sharp\Utils\WithDemoLocalizations;
 use Code16\Sharp\Form\Eloquent\Uploads\Transformers\SharpUploadModelFormAttributeTransformer;
 use Code16\Sharp\Form\Eloquent\WithSharpFormEloquentUpdater;
 use Code16\Sharp\Form\Fields\Editor\TextInputReplacement\EditorTextInputReplacement;
@@ -34,6 +35,7 @@ use Illuminate\Support\Facades\Blade;
 
 class PostForm extends SharpForm
 {
+    use WithDemoLocalizations;
     use WithSharpFormEloquentUpdater;
 
     public function buildFormFields(FieldsContainer $formFields): void
@@ -273,10 +275,5 @@ class PostForm extends SharpForm
         }
 
         return $post->id;
-    }
-
-    public function getDataLocalizations(): array
-    {
-        return ['en', 'fr'];
     }
 }

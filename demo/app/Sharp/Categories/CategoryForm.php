@@ -3,6 +3,7 @@
 namespace App\Sharp\Categories;
 
 use App\Models\Category;
+use App\Sharp\Utils\WithDemoLocalizations;
 use Code16\Sharp\Form\Eloquent\WithSharpFormEloquentUpdater;
 use Code16\Sharp\Form\Fields\SharpFormTextareaField;
 use Code16\Sharp\Form\Fields\SharpFormTextField;
@@ -13,6 +14,7 @@ use Code16\Sharp\Utils\Fields\FieldsContainer;
 
 class CategoryForm extends SharpForm
 {
+    use WithDemoLocalizations;
     use WithSharpFormEloquentUpdater;
 
     public function buildFormFields(FieldsContainer $formFields): void
@@ -66,10 +68,5 @@ class CategoryForm extends SharpForm
         $this->save($category, $data);
 
         return $category->id;
-    }
-
-    public function getDataLocalizations(): array
-    {
-        return ['fr', 'en'];
     }
 }

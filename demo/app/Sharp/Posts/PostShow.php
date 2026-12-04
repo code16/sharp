@@ -13,6 +13,7 @@ use App\Sharp\Utils\Embeds\AuthorEmbed;
 use App\Sharp\Utils\Embeds\RelatedPostEmbed;
 use App\Sharp\Utils\Embeds\TableOfContentsEmbed;
 use App\Sharp\Utils\Filters\CategoryFilter;
+use App\Sharp\Utils\WithDemoLocalizations;
 use Code16\Sharp\Form\Eloquent\Uploads\Transformers\SharpUploadModelFormAttributeTransformer;
 use Code16\Sharp\Show\Fields\SharpShowDashboardField;
 use Code16\Sharp\Show\Fields\SharpShowEntityListField;
@@ -32,6 +33,8 @@ use Code16\Sharp\Utils\Transformers\Attributes\Eloquent\SharpUploadModelThumbnai
 
 class PostShow extends SharpShow
 {
+    use WithDemoLocalizations;
+
     protected function buildShowFields(FieldsContainer $showFields): void
     {
         $showFields
@@ -171,10 +174,5 @@ class PostShow extends SharpShow
     public function delete(mixed $id): void
     {
         Post::findOrFail($id)->delete();
-    }
-
-    public function getDataLocalizations(): array
-    {
-        return ['en', 'fr'];
     }
 }
