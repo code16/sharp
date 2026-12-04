@@ -134,3 +134,14 @@ it('returns signed files from the embed form update endpoint', function () {
         ->assertJsonPath('visual.path_signature', uploadPathSignature('local', 'private/secret.pdf'))
         ->assertJsonPath('pictures.0.file.path_signature', uploadPathSignature('local', 'private/secret.pdf'));
 });
+
+it('does not sign an unsigned file made valid by newline normalization in editor content sent to the embed form update endpoint', function () {
+    postEmbedFormUpdate([
+        'slot' => sprintf(
+            '<p><x-sharp-file file="%s"></x-sharp-file></p>',
+            e('{"disk":"local",'."\f".'"file_name":"private/secret.pdf"}')
+        ),
+    ])
+        ->assertJsonValidationErrorFor('slot')
+        ->assertDontSee(uploadPathSignature('local', 'private/secret.pdf'));
+});
