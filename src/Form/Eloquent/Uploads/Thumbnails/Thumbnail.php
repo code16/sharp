@@ -144,10 +144,13 @@ class Thumbnail
             }
 
             if ($this->shouldOnlyCopy()) {
-                $thumbnailDisk->put(
-                    $thumbnailPath,
-                    Storage::disk($sourceDisk)->get($sourceRelativeFilePath)
-                );
+                $sourceContents = Storage::disk($sourceDisk)->get($sourceRelativeFilePath);
+
+                if ($sourceContents === null || $sourceContents === '') {
+                    return null;
+                }
+
+                $thumbnailDisk->put($thumbnailPath, $sourceContents);
             } else {
                 try {
                     $sourceContents = Storage::disk($sourceDisk)->get($sourceRelativeFilePath);
