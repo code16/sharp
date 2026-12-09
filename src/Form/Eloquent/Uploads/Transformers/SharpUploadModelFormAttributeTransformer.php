@@ -125,6 +125,7 @@ class SharpUploadModelFormAttributeTransformer implements SharpAttributeTransfor
                             'instanceId' => sharp()->context()->instanceId(),
                             'disk' => $upload->disk,
                             'path' => $upload->file_name,
+                            ...$this->getCurrentPageUrlParameter(),
                         ]),
                     'size' => $upload->size,
                 ]
@@ -191,6 +192,19 @@ class SharpUploadModelFormAttributeTransformer implements SharpAttributeTransfor
         return $this->getRelativeUrlIfPossible(
             $upload->playablePreviewUrl()
         );
+    }
+
+    /**
+     * The download URL is opened as a plain link: pass the current page URL (signed along
+     * with the other parameters) so the breadcrumb is available to the policy check.
+     */
+    private function getCurrentPageUrlParameter(): array
+    {
+        $breadcrumb = sharp()->context()->breadcrumb();
+
+        return $breadcrumb->getCurrentPath()
+            ? ['current_page_url' => $breadcrumb->getCurrentSegmentUrl()]
+            : [];
     }
 
     private function getRelativeUrlIfPossible(?string $url): ?string
