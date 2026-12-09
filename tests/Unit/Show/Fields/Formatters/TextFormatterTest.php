@@ -92,6 +92,7 @@ it('allows to format a text with uploads to front', function () {
                                 'instanceId' => '1',
                                 'disk' => 'local',
                                 'path' => 'data/Posts/1/image.jpg',
+                                'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                             ]
                         ),
                         'size' => 120,
@@ -121,6 +122,7 @@ it('allows to format a text with uploads to front', function () {
                                 'instanceId' => '1',
                                 'disk' => 'local',
                                 'path' => 'data/Posts/1/doc.pdf',
+                                'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                             ]
                         ),
                         'size' => 120,

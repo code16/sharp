@@ -503,20 +503,37 @@ class SharpBreadcrumb
             return $this->forcedSegments;
         }
 
+        if (request()->routeIs('code16.sharp.download.show')) {
+            // Signed download URL (opened as a plain link, so without the X-Current-Page-Url header):
+            // the URL of the page it was generated from is passed in the signed 'current_page_url' query
+            return request()->hasValidSignature()
+                ? $this->getSegmentsFromUrl(request()->query('current_page_url'))
+                : collect();
+        }
+
         if (request()->wantsJson() || request()->segment(2) === 'api') {
             // API case: we use the X-Current-Page-Url header sent by the front
             // for preloaded EEL we look for 'current_page_url' query
-            $urlToParse = request()->header(static::CURRENT_PAGE_URL_HEADER) ?? request()->query('current_page_url');
-
-            return collect(explode('/', parse_url($urlToParse)['path']))
-                ->filter(fn (string $segment) => strlen(trim($segment)))
-                // Have to skip /sharp/{globalFilter}
-                ->skip(2)
-                ->values();
+            return $this->getSegmentsFromUrl(
+                request()->header(static::CURRENT_PAGE_URL_HEADER) ?? request()->query('current_page_url')
+            );
         }
 
         // Have to skip /sharp/{globalFilter}
         return collect(request()->segments())->skip(2)->values();
+    }
+
+    private function getSegmentsFromUrl(mixed $url): Collection
+    {
+        if (! is_string($url) || ! ($path = parse_url($url, PHP_URL_PATH))) {
+            return collect();
+        }
+
+        return collect(explode('/', $path))
+            ->filter(fn (string $segment) => strlen(trim($segment)))
+            // Have to skip /sharp/{globalFilter}
+            ->skip(2)
+            ->values();
     }
 
     public function forceRequestSegments(array|Collection $segments, ?Closure $callback = null): void

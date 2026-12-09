@@ -67,6 +67,7 @@ it('transforms a single upload', function () {
                         'instanceId' => '1',
                         'disk' => 'local',
                         'path' => $upload->file_name,
+                        'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                     ]
                 ),
             ]);
@@ -141,6 +142,7 @@ it('transforms a single upload with transformations', function () {
                         'instanceId' => '1',
                         'disk' => 'local',
                         'path' => $upload->file_name,
+                        'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                     ]
                 ),
             ]);
@@ -199,6 +201,7 @@ it('transforms a list of upload', function () {
                             'instanceId' => '1',
                             'disk' => 'local',
                             'path' => $upload1->file_name,
+                            'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                         ]
                     ),
                 ],
@@ -234,6 +237,7 @@ it('transforms a list of upload', function () {
                             'instanceId' => '1',
                             'disk' => 'local',
                             'path' => $upload2->file_name,
+                            'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                         ]
                     ),
                 ],
@@ -309,6 +313,7 @@ it('transforms a list of upload with transformations', function () {
                             'instanceId' => '1',
                             'disk' => 'local',
                             'path' => $upload1->file_name,
+                            'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                         ]
                     ),
                 ],
@@ -344,6 +349,7 @@ it('transforms a list of upload with transformations', function () {
                             'instanceId' => '1',
                             'disk' => 'local',
                             'path' => $upload2->file_name,
+                            'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                         ]
                     ),
                 ],
@@ -390,6 +396,7 @@ it('transforms an upload with playable preview', function () {
                         'instanceId' => '1',
                         'disk' => 'local',
                         'path' => $upload->file_name,
+                        'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                     ]
                 ),
             ]);
@@ -433,6 +440,7 @@ it('transforms a list of upload with playable preview', function () {
                             'instanceId' => '1',
                             'disk' => 'local',
                             'path' => $upload1->file_name,
+                            'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                         ]
                     ),
                 ],
@@ -494,6 +502,7 @@ describe('dynamicInstance', function () {
                         'instanceId' => '1',
                         'disk' => 'local',
                         'path' => $file,
+                        'current_page_url' => url('/sharp/root/s-list/person/s-show/person/1'),
                     ]
                 ),
             ]);
