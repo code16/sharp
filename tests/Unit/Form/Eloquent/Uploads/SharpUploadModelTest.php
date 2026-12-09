@@ -203,6 +203,13 @@ it('allows to create SVG thumbnail by only copying the file', function () {
         ->toBeTrue();
 });
 
+it('returns null with a SVG thumbnail creation when the source file is missing', function () {
+    $upload = createSharpUploadModel('data/missing.svg');
+
+    expect($upload->thumbnail(150, 150))->toBeNull()
+        ->and(Storage::disk('public')->exists('thumbnails/data/missing.svg'))->toBeFalse();
+});
+
 function createSharpUploadModel(string $file, ?object $model = null, ?string $modelKey = 'test'): SharpUploadModel
 {
     return SharpUploadModel::create([
