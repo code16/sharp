@@ -1,7 +1,8 @@
 import { __ } from "@/utils/i18n";
 
 export function validateTextField(value, { maxlength }) {
-    if(maxlength && value?.length > maxlength) {
+    // count characters as the server will store them, normalized
+    if(maxlength && value?.normalize().length > maxlength) {
         return __('sharp::form.text.validation.maxlength', { maxlength });
     }
     return null;

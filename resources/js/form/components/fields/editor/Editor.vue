@@ -15,7 +15,6 @@
     import { Editor,  isActive } from "@tiptap/vue-3";
     import debounce from 'lodash/debounce';
     import { EditorContent } from '@tiptap/vue-3';
-    import { normalizeText } from "@/form/util/text";
     import { useLocalizedEditor } from "@/form/components/fields/editor/useLocalizedEditor";
     import { Markdown } from "tiptap-markdown";
     import { config } from "@/utils/config";
@@ -162,8 +161,8 @@
             editor.on('update', debounce(() => {
                 const error = validate();
                 const content = props.field.markdown
-                    ? normalizeText((editor.storage as any).markdown.getMarkdown() ?? '')
-                    : normalizeText(editor.getHTML());
+                    ? (editor.storage as any).markdown.getMarkdown() ?? ''
+                    : editor.getHTML();
 
                 if(props.field.localized) {
                     emit('input', {

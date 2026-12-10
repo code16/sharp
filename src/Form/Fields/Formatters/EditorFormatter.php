@@ -5,6 +5,7 @@ namespace Code16\Sharp\Form\Fields\Formatters;
 use Code16\Sharp\Exceptions\Form\SharpFormFieldDataException;
 use Code16\Sharp\Form\Fields\SharpFormEditorField;
 use Code16\Sharp\Form\Fields\SharpFormField;
+use Code16\Sharp\Utils\Fields\Formatters\NormalizesText;
 use Code16\Sharp\Utils\Sanitization\FormatsSanitizedValue;
 use Code16\Sharp\Utils\Uploads\UploadPathGuard;
 use Illuminate\Support\Collection;
@@ -12,6 +13,7 @@ use Illuminate\Support\Collection;
 class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
 {
     use FormatsSanitizedValue;
+    use NormalizesText;
 
     /**
      * @param  SharpFormEditorField  $field
@@ -74,7 +76,7 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
             $value['text'] ?? null,
             fn (string $content) => $this->sanitizeHtmlIfNeeded(
                 $field,
-                $this->trimHtmlIfNeeded($field, preg_replace('/\R/u', "\n", $content))
+                $this->trimHtmlIfNeeded($field, preg_replace('/\R/u', "\n", $this->normalizeText($content)))
             )
         );
 
@@ -97,8 +99,8 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
                         $embedData['slot'] = $this->sanitizeHtmlIfNeeded(
                             $slotField instanceof SharpFormEditorField ? $slotField : $field,
                             $slotField instanceof SharpFormEditorField
-                                ? $this->trimHtmlIfNeeded($slotField, $embedData['slot'])
-                                : $embedData['slot']
+                                ? $this->trimHtmlIfNeeded($slotField, $this->normalizeText($embedData['slot']))
+                                : $this->normalizeText($embedData['slot'])
                         );
                     }
 

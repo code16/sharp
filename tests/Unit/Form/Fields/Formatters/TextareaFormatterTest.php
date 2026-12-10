@@ -80,3 +80,8 @@ it('sanitizes value from front if configured', function () {
     )
         ->toEqual('<img src="x" />');
 });
+
+it('normalizes decomposed characters from front', function () {
+    expect((new TextareaFormatter())->fromFront(SharpFormTextareaField::make('text'), 'attr', "Cafe\u{0301}"))
+        ->toBe("Caf\u{00E9}");
+});

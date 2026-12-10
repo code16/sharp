@@ -1,6 +1,5 @@
 <script setup lang="ts">
     import { FormTextareaFieldData } from "@/types";
-    import { normalizeText } from "../../util/text";
     import { validateTextField } from "../../util/validation";
     import { Textarea } from "@/components/ui/textarea";
     import { FormFieldEmits, FormFieldProps } from "@/form/types";
@@ -9,8 +8,7 @@
     const props = defineProps<FormFieldProps<FormTextareaFieldData>>();
     const emit = defineEmits<FormFieldEmits<FormTextareaFieldData>>();
 
-    function onInput(textareaValue: string) {
-        const value = normalizeText(textareaValue);
+    function onInput(value: string) {
         const error = validateTextField(value, {
             maxlength: props.field.maxLength,
         });

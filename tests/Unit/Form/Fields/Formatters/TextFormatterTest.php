@@ -91,3 +91,26 @@ it('sanitizes value from front if configured', function () {
     )
         ->toEqual('<img src="x" />');
 });
+
+it('normalizes decomposed characters from front', function () {
+    // "e" followed by a combining acute accent, as macOS may produce
+    expect((new TextFormatter())->fromFront(SharpFormTextField::make('text'), 'attr', "Cafe\u{0301}"))
+        ->toBe("Caf\u{00E9}");
+});
+
+it('normalizes decomposed characters from front in a localized text field', function () {
+    expect(
+        (new TextFormatter())
+            ->setDataLocalizations(['fr', 'en'])
+            ->fromFront(
+                SharpFormTextField::make('text')->setLocalized(),
+                'attribute',
+                ['fr' => "Cafe\u{0301}", 'en' => 'Coffee'],
+            )
+    )->toBe(['fr' => "Caf\u{00E9}", 'en' => 'Coffee']);
+});
+
+it('keeps invalid UTF-8 from front as is', function () {
+    expect((new TextFormatter())->fromFront(SharpFormTextField::make('text'), 'attr', "Caf\xE9"))
+        ->toBe("Caf\xE9");
+});
