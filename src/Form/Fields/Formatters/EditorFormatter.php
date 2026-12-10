@@ -5,6 +5,7 @@ namespace Code16\Sharp\Form\Fields\Formatters;
 use Code16\Sharp\Exceptions\Form\SharpFormFieldDataException;
 use Code16\Sharp\Form\Fields\SharpFormEditorField;
 use Code16\Sharp\Form\Fields\SharpFormField;
+use Code16\Sharp\Utils\Fields\Formatters\NormalizesText;
 use Code16\Sharp\Utils\Sanitization\FormatsSanitizedValue;
 use Code16\Sharp\Utils\Uploads\UploadPathGuard;
 use Illuminate\Support\Collection;
@@ -12,6 +13,7 @@ use Illuminate\Support\Collection;
 class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
 {
     use FormatsSanitizedValue;
+    use NormalizesText;
 
     /**
      * @param  SharpFormEditorField  $field
