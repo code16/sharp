@@ -1,7 +1,6 @@
 <script setup lang="ts">
     import { FormTextFieldData } from "@/types";
     import { computed, ref } from "vue";
-    import { normalizeText } from "@/form/util/text";
     import { validateTextField } from "@/form/util/validation";
     import { FormFieldEmits, FormFieldProps } from "@/form/types";
     import FormFieldLayout from "@/form/components/FormFieldLayout.vue";
@@ -43,8 +42,7 @@
         }
     }
 
-    function onInput(inputValue: string) {
-        const value = normalizeText(inputValue);
+    function onInput(value: string) {
         const error = validateTextField(value, {
             maxlength: props.field.maxLength,
         });

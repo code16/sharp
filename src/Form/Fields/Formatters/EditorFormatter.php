@@ -74,7 +74,7 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
             $value['text'] ?? null,
             fn (string $content) => $this->sanitizeHtmlIfNeeded(
                 $field,
-                preg_replace('/\R/u', "\n", $content)
+                preg_replace('/\R/u', "\n", $this->normalizeText($content))
             )
         );
 
@@ -96,7 +96,7 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
                     if (is_array($embedData) && is_string($embedData['slot'] ?? null)) {
                         $embedData['slot'] = $this->sanitizeHtmlIfNeeded(
                             $slotField instanceof SharpFormEditorField ? $slotField : $field,
-                            $embedData['slot']
+                            $this->normalizeText($embedData['slot'])
                         );
                     }
 

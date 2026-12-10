@@ -468,6 +468,45 @@ it('allows to format a unicode text value from front', function () {
     );
 });
 
+it('normalizes decomposed characters from front', function () {
+    // "e" followed by a combining acute accent, as macOS may produce
+    expect(
+        (new EditorFormatter())->fromFront(
+            SharpFormEditorField::make('md'),
+            'attribute',
+            ['text' => "<p>Cafe\u{0301}</p>"],
+        )
+    )->toBe("<p>Caf\u{00E9}</p>");
+});
+
+it('normalizes decomposed characters from front in a localized editor field', function () {
+    expect(
+        (new EditorFormatter())
+            ->setDataLocalizations(['fr', 'en'])
+            ->fromFront(
+                SharpFormEditorField::make('md')->setLocalized(),
+                'attribute',
+                ['text' => ['fr' => "<p>Cafe\u{0301}</p>", 'en' => '<p>Coffee</p>']],
+            )
+    )->toBe(['fr' => "<p>Caf\u{00E9}</p>", 'en' => '<p>Coffee</p>']);
+});
+
+it('normalizes decomposed characters from front in an embed slot', function () {
+    $field = SharpFormEditorField::make('md')
+        ->allowEmbeds([EditorFormatterTestEmbed::class]);
+
+    expect(
+        (new EditorFormatter())->setInstanceId(1)->fromFront($field, 'attribute', [
+            'text' => '<x-embed data-key="0"></x-embed>',
+            'embeds' => [
+                (new EditorFormatterTestEmbed())->key() => [
+                    '0' => ['slot' => "Cafe\u{0301}"],
+                ],
+            ],
+        ])
+    )->toBe("<x-embed>Caf\u{00E9}</x-embed>");
+});
+
 it('sanitizes HTML content from front by default', function () {
     $value = <<<'HTML'
         <script>alert('XSS')</script>

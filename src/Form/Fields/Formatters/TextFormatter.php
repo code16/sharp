@@ -31,7 +31,7 @@ class TextFormatter extends AbstractSimpleFormatter
         return $this->maybeLocalized(
             $field,
             $value,
-            fn (string $content) => $this->sanitizeHtmlIfNeeded($field, $content)
+            fn (string $content) => $this->sanitizeHtmlIfNeeded($field, $this->normalizeText($content))
         );
     }
 }
