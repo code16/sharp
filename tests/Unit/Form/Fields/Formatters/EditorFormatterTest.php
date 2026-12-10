@@ -5,6 +5,7 @@ use Code16\Sharp\Form\Fields\Editor\Uploads\SharpFormEditorUpload;
 use Code16\Sharp\Form\Fields\Formatters\EditorFormatter;
 use Code16\Sharp\Form\Fields\SharpFormEditorField;
 use Code16\Sharp\Tests\Unit\Form\Fields\Formatters\Fixtures\EditorFormatterTestEmbed;
+use Code16\Sharp\Tests\Unit\Form\Fields\Formatters\Fixtures\EditorFormatterTestEmbedWithEditorSlot;
 use Code16\Sharp\Tests\Unit\Utils\FakesBreadcrumb;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -466,6 +467,103 @@ it('allows to format a unicode text value from front', function () {
             ['text' => $value],
         ),
     );
+});
+
+it('trims leading and trailing line breaks from front in a field without paragraphs', function (string $value, string $expected) {
+    expect(
+        (new EditorFormatter())->fromFront(
+            SharpFormEditorField::make('md')->setWithoutParagraphs(),
+            'attribute',
+            ['text' => $value],
+        )
+    )->toEqual($expected);
+})->with([
+    'trailing breaks' => ['Some text<br><br>', 'Some text'],
+    'trailing break and non-breaking space' => ["Some text<br>&nbsp;\n", 'Some text'],
+    'leading breaks' => ['<br> <br>Some text', 'Some text'],
+    'breaks inside marks' => ['<em><br>Some text<br><br></em>', '<em>Some text</em>'],
+    'inner breaks are kept' => ['Some<br><br>text', 'Some<br /><br />text'],
+    'self-closing breaks' => ['Some text<br /><br/>', 'Some text'],
+    'paragraphs sent by the editor' => ['<p>Some <em>text</em><br></p>', 'Some <em>text</em>'],
+    'empty editor' => ['<p></p>', ''],
+]);
+
+it('trims trailing empty paragraphs from front in a field with paragraphs', function (string $value, string $expected) {
+    expect(
+        (new EditorFormatter())->fromFront(
+            SharpFormEditorField::make('md'),
+            'attribute',
+            ['text' => $value],
+        )
+    )->toEqual($expected);
+})->with([
+    'trailing empty paragraphs' => ['<p>Some text</p><p></p><p> </p>', '<p>Some text</p>'],
+    'empty editor' => ['<p></p>', ''],
+    'before footnotes' => [
+        '<p>Some text</p><p></p><ol class="footnotes"><li>Note</li></ol>',
+        '<p>Some text</p><ol class="footnotes"><li>Note</li></ol>',
+    ],
+    'inner empty paragraphs and line breaks are kept' => [
+        '<p>Some text<br><br></p><p></p><p>Other text</p>',
+        '<p>Some text<br /><br /></p><p></p><p>Other text</p>',
+    ],
+]);
+
+it('trims trailing empty paragraphs from front in an editor embed slot', function () {
+    $field = SharpFormEditorField::make('body')
+        ->allowEmbeds([EditorFormatterTestEmbedWithEditorSlot::class]);
+
+    $result = (new EditorFormatter())->fromFront($field, 'body', [
+        'text' => '<x-embed-with-editor-slot data-key="0"></x-embed-with-editor-slot>',
+        'embeds' => [
+            (new EditorFormatterTestEmbedWithEditorSlot())->key() => [
+                '0' => ['slot' => '<p>Slot text</p><p></p>'],
+            ],
+        ],
+    ]);
+
+    expect($result)
+        ->toContain('<p>Slot text</p>')
+        ->not->toContain('<p></p>');
+});
+
+it('does not trim the content from front in an embed slot which is not an editor', function () {
+    $field = SharpFormEditorField::make('body')
+        ->setWithoutParagraphs()
+        ->allowEmbeds([EditorFormatterTestEmbed::class]);
+
+    $result = (new EditorFormatter())->fromFront($field, 'body', [
+        'text' => '<x-embed data-key="0"></x-embed>',
+        'embeds' => [
+            (new EditorFormatterTestEmbed())->key() => [
+                '0' => ['slot' => '<p>Slot text</p>', 'check' => false],
+            ],
+        ],
+    ]);
+
+    expect($result)->toContain('<p>Slot text</p>');
+});
+
+it('does not trim the content from front in a markdown field', function () {
+    expect(
+        (new EditorFormatter())->fromFront(
+            SharpFormEditorField::make('md')->setWithoutParagraphs()->setRenderContentAsMarkdown(),
+            'attribute',
+            ['text' => "Some text  \n"],
+        )
+    )->toEqual("Some text  \n");
+});
+
+it('trims line breaks from front in each locale of a localized field without paragraphs', function () {
+    expect(
+        (new EditorFormatter())
+            ->setDataLocalizations(['fr', 'en'])
+            ->fromFront(
+                SharpFormEditorField::make('md')->setWithoutParagraphs()->setLocalized(),
+                'attribute',
+                ['text' => ['fr' => 'Texte<br><br>', 'en' => 'Text<br>']],
+            )
+    )->toEqual(['fr' => 'Texte', 'en' => 'Text']);
 });
 
 it('normalizes decomposed characters from front', function () {

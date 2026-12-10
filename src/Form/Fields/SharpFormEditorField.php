@@ -138,6 +138,16 @@ class SharpFormEditorField extends SharpFormField implements IsSharpFieldWithEmb
         return $this;
     }
 
+    public function isWithoutParagraphs(): bool
+    {
+        return $this->withoutParagraphs;
+    }
+
+    public function isRenderingContentAsMarkdown(): bool
+    {
+        return $this->renderAsMarkdown;
+    }
+
     public function setRenderContentAsMarkdown(bool $renderAsMarkdown = true): self
     {
         $this->renderAsMarkdown = $renderAsMarkdown;

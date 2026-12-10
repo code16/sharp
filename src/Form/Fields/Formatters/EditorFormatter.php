@@ -76,7 +76,7 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
             $value['text'] ?? null,
             fn (string $content) => $this->sanitizeHtmlIfNeeded(
                 $field,
-                preg_replace('/\R/u', "\n", $this->normalizeText($content))
+                $this->trimHtmlIfNeeded($field, preg_replace('/\R/u', "\n", $this->normalizeText($content)))
             )
         );
 
@@ -98,7 +98,9 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
                     if (is_array($embedData) && is_string($embedData['slot'] ?? null)) {
                         $embedData['slot'] = $this->sanitizeHtmlIfNeeded(
                             $slotField instanceof SharpFormEditorField ? $slotField : $field,
-                            $this->normalizeText($embedData['slot'])
+                            $slotField instanceof SharpFormEditorField
+                                ? $this->trimHtmlIfNeeded($slotField, $this->normalizeText($embedData['slot']))
+                                : $this->normalizeText($embedData['slot'])
                         );
                     }
 
@@ -108,6 +110,36 @@ class EditorFormatter extends SharpFieldFormatter implements FormatsAfterUpdate
         }
 
         return $value;
+    }
+
+    /**
+     * Trim the HTML sent by the editor, which would otherwise render as empty lines:
+     * - with paragraphs: remove trailing empty paragraphs (before footnotes), so that an empty editor (`<p></p>`) gives an empty value;
+     * - without paragraphs: remove `<p>` tags, then leading and trailing line breaks (and the blank space around them),
+     *   even inside inline marks (e.g. `<em>text<br></em>`).
+     */
+    protected function trimHtmlIfNeeded(SharpFormEditorField $field, string $content): string
+    {
+        if ($field->isRenderingContentAsMarkdown()) {
+            return $content;
+        }
+
+        // In case of a PCRE failure (null), keep the content as is
+        if ($field->isWithoutParagraphs()) {
+            $blank = '(?:\s|\x{00A0}|&nbsp;|<br[^>]*>)*';
+
+            return preg_replace(
+                [
+                    '/<\/?p>/u',
+                    '/^((?:<(?!br\b)[a-z][^>]*>)*)'.$blank.'/iu',
+                    '/'.$blank.'((?:<\/[a-z][^>]*>)*)$/Diu',
+                ],
+                ['', '$1', '$1'],
+                $content
+            ) ?? $content;
+        }
+
+        return preg_replace('/(?:<p>\s*<\/p>)+(<ol class="footnotes">.+?<\/ol>)?$/Dsu', '$1', $content) ?? $content;
     }
 
     /**

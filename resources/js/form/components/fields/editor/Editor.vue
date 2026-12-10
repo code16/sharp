@@ -20,7 +20,6 @@
     import { config } from "@/utils/config";
     import { Iframe } from "@/form/components/fields/editor/extensions/iframe/Iframe";
     import { useParentForm } from "@/form/useParentForm";
-    import { trimHTML } from "@/form/components/fields/editor/utils/html";
     import { getExtensions } from "@/form/components/fields/editor/extensions";
     import { ContentEmbedManager } from "@/content/ContentEmbedManager";
     import { ContentUploadManager } from "@/content/ContentUploadManager";
@@ -163,7 +162,7 @@
                 const error = validate();
                 const content = props.field.markdown
                     ? (editor.storage as any).markdown.getMarkdown() ?? ''
-                    : trimHTML(editor.getHTML(), { inline: props.field.inline });
+                    : editor.getHTML();
 
                 if(props.field.localized) {
                     emit('input', {
